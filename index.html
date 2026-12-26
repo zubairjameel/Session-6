@@ -12,7 +12,7 @@
       --ink: #111;
       --muted: #6b6b6b;
       --card: #fff;
-      --accent: #ff4d2e;
+      --accent: #e50914;
       --radius: 18px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,15 +34,15 @@
 
     /* Hero */
     .hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; padding: 70px 0 60px; }
-    .tag { display: inline-block; background: #ffe3dc; color: var(--accent); font-weight: 600; font-size: .85rem; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; }
+    .tag { display: inline-block; background: #ffe0e0; color: var(--accent); font-weight: 600; font-size: .85rem; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px; }
     .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -2px; font-weight: 800; }
     .hero h1 em { font-style: normal; color: var(--accent); }
     .hero p { color: var(--muted); font-size: 1.1rem; margin: 20px 0 30px; max-width: 460px; }
     .btn { display: inline-block; background: var(--accent); color: #fff; padding: 14px 28px; border-radius: 999px; font-weight: 600; transition: transform .2s, box-shadow .2s; }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,77,46,.35); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(229,9,20,.35); }
     .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); margin-left: 10px; }
     .btn.ghost:hover { box-shadow: none; background: var(--ink); color: #fff; }
-    .hero-art { background: radial-gradient(circle at 50% 55%, #ffd2c7 0 45%, transparent 46%); aspect-ratio: 1; display: grid; place-items: center; }
+    .hero-art { background: radial-gradient(circle at 50% 55%, #ffc9c9 0 45%, transparent 46%); aspect-ratio: 1; display: grid; place-items: center; }
     .hero-art svg { width: 100%; transform: rotate(-14deg); filter: drop-shadow(0 30px 25px rgba(0,0,0,.18)); animation: float 4s ease-in-out infinite; }
     @keyframes float { 50% { transform: rotate(-14deg) translateY(-14px); } }
     .stats { display: flex; gap: 36px; margin-top: 40px; }
@@ -208,36 +208,13 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="shop.js"></script>
   <script>
-    // Simple inline SVG sneaker so the page needs no image files
-    function sneaker(main, accent, sole = "#fff") {
-      return `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8 76 Q8 92 26 92 L184 92 Q196 92 196 80 L196 72 L8 72 Z" fill="${sole}" stroke="#ddd" stroke-width="1"/>
-        <path d="M8 84 L196 84" stroke="#e6e6e6" stroke-width="2"/>
-        <path d="M12 74 L16 44 Q18 34 28 37 L58 46 Q74 26 96 25 L110 25 Q118 40 136 49 L172 57 Q194 62 195 74 Z" fill="${main}"/>
-        <path d="M34 66 Q100 72 168 52 Q112 60 46 56 Z" fill="${accent}"/>
-        <path d="M60 46 L70 38 M68 50 L78 41 M76 53 L86 44 M84 55 L94 47" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="24" cy="50" r="4" fill="${accent}"/>
-      </svg>`;
-    }
-
-    const products = [
-      { id: 1, name: "Air Velocity Pro", brand: "Stride", cat: "running", price: 149, main: "#ff4d2e", accent: "#111", bg: "#ffe3dc", badge: "New" },
-      { id: 2, name: "Cloud Runner 3", brand: "Nimbus", cat: "running", price: 129, main: "#3b82f6", accent: "#fff", bg: "#dbeafe" },
-      { id: 3, name: "Retro Court 86", brand: "Classic", cat: "lifestyle", price: 99, main: "#f5f5f5", accent: "#16a34a", bg: "#dcfce7", badge: "Bestseller" },
-      { id: 4, name: "Sky Dunk High", brand: "Hoop", cat: "basketball", price: 179, main: "#111", accent: "#facc15", bg: "#fef9c3" },
-      { id: 5, name: "Urban Glide", brand: "Metro", cat: "lifestyle", price: 89, main: "#a855f7", accent: "#fde68a", bg: "#f3e8ff" },
-      { id: 6, name: "Rim Breaker X", brand: "Hoop", cat: "basketball", price: 199, main: "#dc2626", accent: "#fff", bg: "#fee2e2", badge: "Limited" },
-      { id: 7, name: "Trail Blaze GTX", brand: "Stride", cat: "running", price: 159, main: "#65a30d", accent: "#111", bg: "#ecfccb" },
-      { id: 8, name: "Low Key Canvas", brand: "Classic", cat: "lifestyle", price: 69, main: "#0f766e", accent: "#fff", bg: "#ccfbf1" },
-    ];
-
     const $ = (s) => document.querySelector(s);
-    const money = (n) => "$" + n.toFixed(2);
-    let cart = JSON.parse(localStorage.getItem("kicks-cart") || "{}");
+    let cart = loadCart();
 
     // Hero image
-    $("#heroArt").innerHTML = sneaker("#ff4d2e", "#111");
+    $("#heroArt").innerHTML = sneaker("#e50914", "#111");
 
     // Products
     function renderProducts(filter = "all") {
@@ -275,14 +252,14 @@
 
     // Cart
     function saveCart() {
-      localStorage.setItem("kicks-cart", JSON.stringify(cart));
+      storeCart(cart);
       renderCart();
     }
 
     function renderCart() {
       const ids = Object.keys(cart);
       const count = ids.reduce((s, id) => s + cart[id], 0);
-      const total = ids.reduce((s, id) => s + cart[id] * products.find((p) => p.id == id).price, 0);
+      const total = ids.reduce((s, id) => s + cart[id] * findProduct(id).price, 0);
       $("#cartCount").textContent = count;
       $("#cartTotal").textContent = money(total);
       $("#cartItems").innerHTML = ids.length
@@ -319,10 +296,7 @@
 
     $("#checkout").onclick = () => {
       if (!Object.keys(cart).length) return toast("Your cart is empty");
-      cart = {};
-      saveCart();
-      toggleCart(false);
-      toast("🎉 Order placed! Thanks for shopping.");
+      location.href = "checkout.html";
     };
 
     $("#newsForm").addEventListener("submit", (e) => {
